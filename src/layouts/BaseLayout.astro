@@ -600,5 +600,66 @@ const structuredData = {
         });
       })();
     </script>}
+    {loadAnalytics && (
+      <script is:inline>
+        (() => {
+          const BOT_UA =
+            /(bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|pingdom|uptime|monitor|bytespider|gptbot|claudebot|perplexitybot|ccbot|googlebot|bingbot|semrush|ahrefs|dotbot|petalbot|youbot|omgilibot|facebookbot|diffbot|applebot-extended)/i;
+          if (BOT_UA.test(navigator.userAgent)) return;
+
+          const initGa4KeyEvents = () => {
+            if (window.__deeperGa4KeyEventsBound) return;
+            window.__deeperGa4KeyEventsBound = true;
+
+            window.deeperGa4GenerateLead = () => {
+              if (typeof window.gtag === 'function') {
+                window.gtag('event', 'generate_lead');
+              }
+            };
+
+            const linkLocation = (link) => {
+              if (link.closest('.site-header, #nav-drawer')) return 'header';
+              if (link.closest('.footer')) return 'footer';
+              if (link.closest('.crisis')) return 'crisis';
+              return 'content';
+            };
+
+            const isBookingHref = (href) => {
+              if (/calendly\.com/i.test(href)) return true;
+              if (/^\/book(?:\/|$|\?|#)/i.test(href)) return true;
+              try {
+                const url = new URL(href, window.location.origin);
+                if (/calendly\.com/i.test(url.hostname)) return true;
+                return url.origin === window.location.origin && /^\/book(?:\/|$)/i.test(url.pathname);
+              } catch {
+                return false;
+              }
+            };
+
+            document.addEventListener('click', (event) => {
+              if (typeof window.gtag !== 'function') return;
+              const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+              if (!link) return;
+              const href = (link.getAttribute('href') ?? '').trim();
+              if (!href) return;
+
+              const location = linkLocation(link);
+
+              if (/^tel:/i.test(href)) {
+                window.gtag('event', 'phone_click', { link_location: location });
+                return;
+              }
+
+              if (isBookingHref(href)) {
+                window.gtag('event', 'booking_click', { link_location: location });
+              }
+            });
+          };
+
+          initGa4KeyEvents();
+          document.addEventListener('astro:page-load', initGa4KeyEvents);
+        })();
+      </script>
+    )}
   </body>
 </html>
