@@ -108,7 +108,8 @@ const followUpQuestions = resolveFollowUpQuestions(question, allQuestions, relat
 const primaryTheme = getPrimaryTheme(question);
 const updatedAt = question.updated_at || question.created_at;
 const crisisSensitive = isCrisisSensitive(question);
-const couples = ['tell-my-partner-i-feel-disconnected','how-can-couples-rebuild-trust-after-lying','when-is-imago-relationship-therapy-a-good-fit-for-couples'].includes(question.slug);
+// Hold the trust-after-lying referral pending clinical review of its abuse guidance.
+const couples = ['tell-my-partner-i-feel-disconnected','when-is-imago-relationship-therapy-a-good-fit-for-couples'].includes(question.slug);
 const attention = ['how-do-i-manage-adhd-burnout','how-do-i-cope-with-adhd-time-blindness','how-do-i-stay-focused-at-work-with-adhd'].includes(question.slug);
 const careNote = getCareNote(question, crisisSensitive);
 const title = `${pilotSearchTitles[question.slug] || displayTitle} | Deeper Global`;
