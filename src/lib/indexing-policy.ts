@@ -101,6 +101,7 @@ const PREPARED_NONINDEX_REVIEWER_SLUGS = new Set([
 export function shouldIncludePathInSitemap(pathname: string) {
   const path = pathname.endsWith('/') || pathname.includes('.') ? pathname : `${pathname}/`;
 
+  if (path === '/themes/') return false;
   if (path.startsWith('/entities/') || path.startsWith('/categories/')) return false;
   // Organization contributor pages stay out of sitemap until activation approval.
   if (path.startsWith('/organizations/')) return false;

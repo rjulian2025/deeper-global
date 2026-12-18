@@ -194,8 +194,9 @@ const structuredData = {
           if (!/(bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|pingdom|uptime|monitor|bytespider|gptbot|claudebot|perplexitybot|ccbot|googlebot|bingbot|semrush|ahrefs|dotbot|petalbot|youbot|omgilibot|facebookbot|diffbot|applebot-extended)/i.test(navigator.userAgent)) {
             window.gtag('js', new Date());
             window.gtag('config', gaMeasurementId, {
-              page_location: `${window.location.origin}${window.location.pathname}`,
-              page_path: window.location.pathname,
+              page_location: location.origin+(location.pathname.startsWith('/answers/')?'/answers/':location.pathname),
+              page_title: location.pathname.startsWith('/answers/')?'Answer library':document.title,
+              page_path: location.pathname.startsWith('/answers/')?'/answers/':location.pathname,
             });
           }
         </script>
@@ -403,7 +404,10 @@ const structuredData = {
         window.deeperTrackEvent = (eventName, params = {}) => {
           const compactedParams = compactParams(params);
           if (typeof window.gtag === 'function') {
-            window.gtag('event', eventName, compactedParams);
+            const safe = path.startsWith('/answers/') ? Object.fromEntries(Object.entries(compactedParams).filter(([key]) =>
+                ['content_type','device_type','depth_pct','placement','search_result_count','search_result_position','outbound_domain','destination_domain'].includes(key)
+              )) : compactedParams;
+            window.gtag('event', eventName, safe);
           }
           sendFirstPartyIntentEvent(eventName, compactedParams);
         };
@@ -494,6 +498,34 @@ const structuredData = {
           window.deeperTrackEvent('crisis_banner_seen', { risk_class: 'crisis-sensitive' });
         }
 
+        const offer = document.querySelector('[data-practice]');
+        const careLink = offer?.querySelector('[data-care-link]');
+        const destinations = {p01:'https://michellemorrislpc.com/contact',p02:'https://www.gentherapy.org/contact/'};
+        if (careLink && destinations[offer.dataset.practice] === careLink.origin + careLink.pathname) {
+          const record = name => {
+            if (typeof window.gtag === 'function') window.gtag('event', name, {
+              placement:'answer', practice_id:offer.dataset.practice, page_location:window.location.origin+'/answers/',page_title:'Answer library'
+            });
+          };
+          careLink.addEventListener('click',()=>record('care_practice_click'));
+          if ('IntersectionObserver' in window) {
+            let timer,visible=false;
+            function refresh(){
+              clearTimeout(timer);
+              if(visible && !document.hidden) timer=setTimeout(()=>{
+                record('care_offer_view');
+                observer.disconnect();
+                document.removeEventListener('visibilitychange',refresh);
+              },1000);
+            }
+            const observer=new IntersectionObserver(([entry])=>{
+              visible=entry.isIntersecting && entry.intersectionRatio>=0.5;
+              refresh();
+            },{threshold:0.5});
+            document.addEventListener('visibilitychange',refresh);
+            observer.observe(offer);
+          }
+        }
         if (document.querySelector('.practitioner-card')) {
           window.deeperTrackEvent('practitioner_callout_viewed', { content_type: 'external_referral' });
         }
@@ -503,6 +535,7 @@ const structuredData = {
           if (!link) return;
 
           const href = link.getAttribute('href') ?? '';
+          if (link.matches('[data-care-link]')) return;
           const label = clean(link.textContent ?? '', 80);
           const pageUtmParams = new URLSearchParams(window.location.search);
           const landingUtm = {
