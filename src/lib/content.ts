@@ -471,16 +471,33 @@ export type RelatedContentContext = {
   themeNamesBySlug: Map<string, string[]>;
   /** Theme names plus category per slug (current side of scoring). */
   themeSetsBySlug: Map<string, Set<string>>;
+  /** Inverted index so a page only scores candidates with a shared signal. */
+  relatedBySignal: Map<string, Question[]>;
+  bySlug: Map<string, Question>;
 };
 
 export function buildRelatedContentContext(questions: Question[]): RelatedContentContext {
   const normalizedTexts: Array<{ question: Question; candidates: string[] }> = [];
   const themeNamesBySlug = new Map<string, string[]>();
   const themeSetsBySlug = new Map<string, Set<string>>();
+  const relatedBySignal = new Map<string, Question[]>();
+  const bySlug = new Map<string, Question>();
+  function addSignal(key: string, question: Question) {
+    const group = relatedBySignal.get(key);
+    if (group) group.push(question);
+    else relatedBySignal.set(key, [question]);
+  }
 
   for (const question of questions) {
     normalizedTexts.push({ question, candidates: questionTextCandidates(question) });
-    themeNamesBySlug.set(question.slug, questionThemeNames(question));
+    const themes = [...new Set(questionThemeNames(question))];
+    themeNamesBySlug.set(question.slug, themes);
+    bySlug.set(question.slug, question);
+    addSignal(`category:${displayCategory(question)}`, question);
+    for (const theme of themes) addSignal(`theme:${theme}`, question);
+    for (const [key, matches] of relatedHubs) {
+      if (matches(question.slug)) addSignal(key, question);
+    }
     themeSetsBySlug.set(question.slug, questionThemeSet(question));
   }
 
@@ -490,6 +507,8 @@ export function buildRelatedContentContext(questions: Question[]): RelatedConten
     normalizedTexts,
     themeNamesBySlug,
     themeSetsBySlug,
+    relatedBySignal,
+    bySlug,
   };
 }
 
@@ -548,7 +567,7 @@ function findQuestionForFollowUpText(text: string, context: RelatedContentContex
   if (!trimmed) return null;
 
   if (looksLikeSlug(trimmed)) {
-    return context.questions.find((question) => question.slug === trimmed) ?? null;
+    return context.bySlug.get(trimmed) ?? null;
   }
 
   const normalized = normalizeMatchText(trimmed);
@@ -605,18 +624,23 @@ export function resolveFollowUpQuestionLinks(
   return links.slice(0, limit);
 }
 
-function sharedThemeScore(
-  currentThemes: Set<string>,
-  candidate: Question,
-  context: RelatedContentContext
-) {
-  const candidateThemes = context.themeNamesBySlug.get(candidate.slug) ?? questionThemeNames(candidate);
+const relatedHubs = [
+  ['hub:adhd', isAdhdHubSlug, 5],
+  ['hub:ai', isAiMentalHealthHubSlug, 5],
+  ['hub:anxiety', isAnxietyHubSlug, 5],
+  ['hub:modality', isModalityAnswerSlug, 4],
+] as const;
 
-  let score = 0;
-  for (const theme of candidateThemes) {
-    if (currentThemes.has(theme)) score += 3;
+// A stable, source-specific tie break spreads equally relevant links across
+// destinations without reshuffling on each build or favoring early letters.
+function relatedTieBreak(source: string, target: string) {
+  let hash = 2166136261;
+  for (const char of `${source}/${target}`) {
+    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   }
-  return score;
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
 }
 
 export function getRelatedQuestions(
@@ -635,51 +659,47 @@ export function getRelatedQuestions(
       .filter((slug): slug is string => Boolean(slug))
   );
 
-  const scored = questions
-    .filter((question) => question.slug !== current.slug)
-    .map((question) => {
-      let score = 0;
-
-      if (displayCategory(question) === displayCategory(current)) score += 2;
-      score += sharedThemeScore(currentThemes, question, ctx);
-      if (followUpSlugs.has(question.slug)) score += 6;
-      if (isAdhdHubSlug(current.slug) && isAdhdHubSlug(question.slug)) score += 5;
-      if (isAiMentalHealthHubSlug(current.slug) && isAiMentalHealthHubSlug(question.slug)) score += 5;
-      if (isAnxietyHubSlug(current.slug) && isAnxietyHubSlug(question.slug)) score += 5;
-      if (isModalityAnswerSlug(current.slug) && isModalityAnswerSlug(question.slug)) score += 4;
-
-      const currentInAdhdCluster = isAdhdHubSlug(current.slug);
-      const candidateInAdhdCluster = isAdhdHubSlug(question.slug);
-      if (currentInAdhdCluster && candidateInAdhdCluster) score += 3;
-
-      const currentInAiCluster = isAiMentalHealthHubSlug(current.slug);
-      const candidateInAiCluster = isAiMentalHealthHubSlug(question.slug);
-      if (currentInAiCluster && candidateInAiCluster) score += 3;
-
-      const currentInAnxietyCluster = isAnxietyHubSlug(current.slug);
-      const candidateInAnxietyCluster = isAnxietyHubSlug(question.slug);
-      if (currentInAnxietyCluster && candidateInAnxietyCluster) score += 3;
-
-      return { question, score };
-    })
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.question.slug.localeCompare(b.question.slug));
-
-  const results = scored.slice(0, limit).map((entry) => entry.question);
-
-  if (results.length < limit) {
-    const filler = questions
-      .filter(
-        (question) =>
-          question.slug !== current.slug &&
-          displayCategory(question) === displayCategory(current) &&
-          !results.some((picked) => picked.slug === question.slug)
-      )
-      .slice(0, limit - results.length);
-    results.push(...filler);
+  const scores = new Map<Question, number>();
+  function add(question: Question, points: number) {
+    if (question.slug !== current.slug) scores.set(question, (scores.get(question) ?? 0) + points);
+  }
+  function award(key: string, points: number) {
+    for (const question of ctx.relatedBySignal.get(key) ?? []) add(question, points);
   }
 
-  return results.slice(0, limit);
+  award(`category:${displayCategory(current)}`, 2);
+  for (const theme of currentThemes) award(`theme:${theme}`, 3);
+  for (const [key, matches, points] of relatedHubs) {
+    if (matches(current.slug)) award(key, points);
+  }
+  for (const slug of followUpSlugs) {
+    const question = ctx.bySlug.get(slug);
+    if (question) add(question, 6);
+  }
+
+  return Array.from(scores, ([question, score]) => ({
+    question,
+    score,
+    tie: relatedTieBreak(current.slug, question.slug),
+  }))
+    .sort((a, b) => b.score - a.score || a.tie - b.tie || a.question.slug.localeCompare(b.question.slug))
+    .slice(0, limit)
+    .map(({ question }) => question);
+}
+
+/** Keep every library page a short walk from the first page, with bounded navigation. */
+export function libraryPageLinks(page: number, totalPages: number) {
+  const stride = Math.max(1, Math.ceil(totalPages / 8));
+  const pages = new Set([1, page - 1, page, page + 1, totalPages]);
+  for (let n = stride; n < totalPages; n += stride) pages.add(n);
+  return [...pages]
+    .filter((n) => n >= 1 && n <= totalPages)
+    .sort((a, b) => a - b)
+    .map((n) => ({
+      number: n,
+      href: n === 1 ? '/answers/' : `/answers/page/${n}/`,
+      rel: n === page - 1 ? 'prev' : n === page + 1 ? 'next' : undefined,
+    }));
 }
 
 export function getEntitySummaries(questions: Question[]): EntitySummary[] {

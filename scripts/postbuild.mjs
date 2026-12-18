@@ -2,6 +2,8 @@
 
 import { copyFileSync, existsSync } from 'node:fs';
 
+import { segmentSitemap } from './segment-sitemap.mjs';
+
 const outDir = process.env.BUILD_OUT_DIR || 'dist';
 const isPreviewBuild =
   process.env.PUBLIC_INDEXABLE === 'false' ||
@@ -21,5 +23,7 @@ if (!existsSync(source)) {
   process.exit(1);
 }
 
+const counts = segmentSitemap(outDir);
+console.log('postbuild: sitemap URL counts', counts);
 copyFileSync(source, target);
 console.log(`postbuild: copied ${source} → ${target}`);

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:map": "node scripts/dev-map.mjs",
-    "build": "astro build && node scripts/postbuild.mjs",
+    "build": "astro build && node scripts/postbuild.mjs && node scripts/verify-indexability.mjs",
     "build:preview": "PUBLIC_INDEXABLE=false VERCEL_ENV=preview astro build --outDir dist-preview && PUBLIC_INDEXABLE=false VERCEL_ENV=preview BUILD_OUT_DIR=dist-preview node scripts/postbuild.mjs",
     "preview": "astro preview",
     "check": "astro build",

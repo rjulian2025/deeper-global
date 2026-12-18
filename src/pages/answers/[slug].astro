@@ -41,7 +41,6 @@ import { getAnswerPractitionerLink } from '@/lib/practitioner-links';
 import { getAlexPeachtreeVideoReferral } from '@/data/alex-peachtree-video-referrals';
 import { resolveSemanticEnrichmentSync, getPilotEnrichmentBySlug } from '@/lib/semantic-enrichment';
 import { CONTENT_LICENSE_URL, organizationId, siteUrl, websiteId, FOUNDER_PERSON_ID } from '@/lib/site';
-import { qaPageNode } from '@/lib/schema';
 import { getCanonicalTopic } from '@/lib/taxonomy';
 import {
   getReviewedAt,
@@ -134,7 +133,6 @@ const questionId = `${answerUrl}#question`;
 const answerId = `${answerUrl}#accepted-answer`;
 const articleId = `${answerUrl}#article`;
 const pageId = `${answerUrl}#webpage`;
-const qaPageId = `${answerUrl}#qapage`;
 const shouldIndex = shouldIndexQuestion(question);
 const practitionerLink = getAnswerPractitionerLink(question.slug);
 const alexVideoReferral = getAlexPeachtreeVideoReferral(question.slug);
@@ -233,23 +231,18 @@ const jsonLd = {
         '@id': `${entityUrl}#entity`,
       },
       mainEntity: {
-        '@id': qaPageId,
+        '@id': articleId,
       },
       ...reviewedBySchema,
       ...contributorSchema,
       ...sourceCitationSchema,
       ...licenseSchema,
     },
-    qaPageNode({
-      pageUrl: answerUrl,
-      pageId: qaPageId,
-      questionId,
-      answerId,
-    }),
     {
       '@type': 'Article',
       '@id': articleId,
       headline: displayTitle,
+      mainEntity: { '@id': questionId },
       description,
       image: ogImageUrl,
       inLanguage: 'en',
@@ -293,7 +286,6 @@ const jsonLd = {
         '@id': organizationId(),
       },
       answerCount: 1,
-      upvoteCount: 0,
       acceptedAnswer: {
         '@id': answerId,
       },
@@ -303,7 +295,6 @@ const jsonLd = {
       '@id': answerId,
       url: `${answerUrl}#accepted-answer`,
       text: schemaAnswerText,
-      upvoteCount: 0,
       dateCreated: question.created_at,
       dateModified: updatedAt,
       citation: citation.url,

@@ -77,7 +77,7 @@ test('Every page includes one or more primary CTAs and they share one destinatio
   }
 });
 
-test('Answer pages (when built) include Article, QAPage, BreadcrumbList with required fields', () => {
+test('Answer pages (when built) include Article, Question, Answer, BreadcrumbList with required fields', () => {
   const answersRoot = existsSync(dist) ? dist : distPreview;
   if (!existsSync(answersRoot)) return;
   // Find a concrete answer page (skip /answers/index and /answers/random)
@@ -94,7 +94,10 @@ test('Answer pages (when built) include Article, QAPage, BreadcrumbList with req
   const breadcrumb = byType('BreadcrumbList');
   const webpage = byType('MedicalWebPage');
   assert.ok(article, 'Article node present');
-  assert.ok(qapage, 'QAPage node present');
+  assert.equal(qapage, null, 'Publisher answers must not claim user Q&A eligibility');
+  assert.equal(webpage.mainEntity['@id'], article['@id']);
+  assert.equal(article.mainEntity['@id'], byType('Question')['@id']);
+  assert.equal(byType('Question').acceptedAnswer['@id'], byType('Answer')['@id']);
   assert.ok(breadcrumb, 'BreadcrumbList present');
   assert.ok(webpage, 'MedicalWebPage present');
   // Minimal field assertions

@@ -3,6 +3,7 @@ import AnswersLibraryLayout from '@/components/answers-library/AnswersLibraryLay
 import DiscoveryRow from '@/components/DiscoveryRow.astro';
 import EmptyState from '@/components/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { libraryPageLinks } from '@/lib/content';
 import { buildAnswersSidebarData } from '@/lib/answers-sidebar';
 import { orderAnswersLibrary } from '@/lib/answers-library-order';
 import { getQuestions } from '@/lib/supabase';
@@ -10,6 +11,7 @@ import { filterPublishableQuestions } from '@/lib/indexing-policy';
 
 const questions = orderAnswersLibrary(filterPublishableQuestions(await getQuestions()));
 const sidebar = buildAnswersSidebarData(questions);
+const page = 1;
 const pageSize = 48;
 const visibleQuestions = questions.slice(0, pageSize);
 const totalPages = Math.ceil(questions.length / pageSize);
@@ -56,9 +58,16 @@ const totalPages = Math.ceil(questions.length / pageSize);
           </div>
           {
             totalPages > 1 && (
-              <nav class="pagination" aria-label="Answer library pages" id="answer-pagination">
-                <span>Page 1 of {totalPages}</span>
-                <a href="/answers/page/2/">Next</a>
+              <nav class="pagination" aria-label="Answer library pages" id="answer-pagination" style="flex-wrap: wrap;">
+                {libraryPageLinks(page, totalPages).map(({ number, href, rel }) => (
+                  number === page ? (
+                    <span aria-current="page">Page {page} of {totalPages}</span>
+                  ) : (
+                    <a href={href} rel={rel} aria-label={rel === 'prev' ? 'Previous page' : rel === 'next' ? 'Next page' : `Page ${number}`}>
+                      {rel === 'prev' ? 'Previous' : rel === 'next' ? 'Next' : number}
+                    </a>
+                  )
+                ))}
               </nav>
             )
           }

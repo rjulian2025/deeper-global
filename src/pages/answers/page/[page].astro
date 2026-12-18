@@ -2,6 +2,7 @@
 import AnswersLibraryLayout from '@/components/answers-library/AnswersLibraryLayout.astro';
 import DiscoveryRow from '@/components/DiscoveryRow.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { libraryPageLinks } from '@/lib/content';
 import { buildAnswersSidebarData } from '@/lib/answers-sidebar';
 import { orderAnswersLibrary } from '@/lib/answers-library-order';
 import { getQuestions, type Question } from '@/lib/supabase';
@@ -37,8 +38,6 @@ const page = Number(Astro.props.page ?? Astro.params.page ?? 1);
 const totalPages = Number(Astro.props.totalPages ?? page);
 const questions = (Astro.props.questions ?? []) as Question[];
 const sidebar = Astro.props.sidebar as AnswersSidebarData;
-const previousPath = page === 2 ? '/answers/' : `/answers/page/${page - 1}/`;
-const nextPath = page < totalPages ? `/answers/page/${page + 1}/` : null;
 ---
 
 <BaseLayout
@@ -64,10 +63,16 @@ const nextPath = page < totalPages ? `/answers/page/${page + 1}/` : null;
           <div class="discovery-list answer-list">
             {questions.map((question) => <DiscoveryRow question={question} />)}
           </div>
-          <nav class="pagination" aria-label="Answer library pages">
-            <a href={previousPath}>Previous</a>
-            <span>Page {page} of {totalPages}</span>
-            {nextPath && <a href={nextPath}>Next</a>}
+          <nav class="pagination" aria-label="Answer library pages" style="flex-wrap: wrap;">
+            {libraryPageLinks(page, totalPages).map(({ number, href, rel }) => (
+              number === page ? (
+                <span aria-current="page">Page {page} of {totalPages}</span>
+              ) : (
+                <a href={href} rel={rel} aria-label={rel === 'prev' ? 'Previous page' : rel === 'next' ? 'Next page' : `Page ${number}`}>
+                  {rel === 'prev' ? 'Previous' : rel === 'next' ? 'Next' : number}
+                </a>
+              )
+            ))}
           </nav>
         </AnswersLibraryLayout>
       </div>
