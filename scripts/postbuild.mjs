@@ -13,6 +13,7 @@ const isPreviewBuild =
 if (isPreviewBuild) {
   console.log(`postbuild: preview build (${outDir}) — skipping sitemap promotion`);
   if(process.env.VERCEL_ENV==='preview' && process.env.VERCEL_GIT_COMMIT_REF.includes('readiness')){
+    const {join}=await import("node:path");
     const {execFileSync}=await import('node:child_process');
     const {readFileSync,writeFileSync,rmSync}=await import('node:fs');
     const scratch='.index-qa';
