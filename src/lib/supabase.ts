@@ -149,7 +149,8 @@ const supabase = hasSupabaseConfig
 
 let questionsCache: Promise<Question[]> | null = null;
 let modalitiesCache: Promise<Modality[]> | null = null;
-const pageSize = 1000;
+// Wide content rows can time out on a cold database. Keep a deterministic order.
+const pageSize = 200;
 
 function requireSupabase() {
   if (!supabase) {
@@ -199,16 +200,21 @@ async function fetchQuestionPages() {
 
   for (let from = 0; ; from += pageSize) {
     const to = from + pageSize - 1;
-    const { data, error } = await client
+    const readPage = () => client
       .from('questions_master')
       .select('*')
       .order('created_at', { ascending: false })
       .order('id', { ascending: true })
       .range(from, to);
 
-    if (error) throw error;
+    let result = await readPage();
+    for (let attempt = 1; result.error?.code === '57014' && attempt <= 2; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+      result = await readPage();
+    }
+    if (result.error) throw new Error(`Question batch ${from} failed (${result.error.code}): ${result.error.message}`);
 
-    const page = (data ?? []) as Question[];
+    const page = (result.data ?? []) as Question[];
     pages.push(...page);
 
     if (page.length < pageSize) break;
