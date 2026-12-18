@@ -4,33 +4,57 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="The Deeper Protocol | Mental Health Content Governance"
-  description="The editorial and technical protocol behind Deeper Global's trusted mental health answer engine."
+  title="The Deeper Protocol | How to Read Our Mental Health Answers"
+  description="Learn who writes and reviews Deeper Global answers, what a clinical contributor credit means, and how to check sources and dates."
   canonicalPath="/protocol"
 >
   <EditorialStaticLayout
     eyebrow="Trust protocol"
     title="The Deeper Protocol"
-    lede="Deeper is built to publish mental health answers with traceability, humility, and enough structure to become useful intelligence."
+    lede="When a question feels personal, it helps to know who wrote the answer, what evidence supports it, and whether a clinician reviewed it."
   >
-    <h2>1. Structure every answer</h2>
+    <h2>Who worked on this answer?</h2>
     <p>
-      Each answer should map to a question, slug, category, short answer, full answer, source set, review state, risk class, and update date. The current Supabase table is the seed; the v1 architecture makes room for deeper governance.
+      The byline identifies the author. Deeper may use AI to help draft and organize an answer.
+      Our editors remain responsible for what we publish. The credit on each answer tells you
+      which kind of involvement we have on record.
+    </p>
+    <ul>
+      <li>
+        <strong>Clinical contributor.</strong> A clinician’s specialty relates to the topic.
+        A practice may approve this association. The credit alone does not mean the clinician
+        read or approved that particular answer.
+      </li>
+      <li>
+        <strong>Clinically reviewed by.</strong> Deeper has a record of the named clinician
+        reviewing that specific answer.
+      </li>
+      <li>
+        <strong>Editorial review.</strong> An editor checked the content. This credit alone
+        does not establish clinical review.
+      </li>
+    </ul>
+
+    <h2>How can I check the evidence?</h2>
+    <p>
+      When an answer lists sources, follow the links to see what the original publications cover.
+      A source may explain the broader subject without addressing your exact situation.
+      An updated date tells you when the page changed. Look for a separate review credit and
+      review date to see whether and when a clinician checked the answer.
     </p>
 
-    <h2>2. Classify risk</h2>
+    <h2>Where does an answer stop?</h2>
     <p>
-      Questions involving suicide, self-harm, substance use crisis, abuse, psychosis, medication, diagnosis, or immediate danger require stricter handling and visible crisis support.
+      An answer can give you words for what you’re experiencing and questions to bring to a
+      professional. It cannot diagnose you, choose your treatment, or provide emergency care.
+      Our editorial standards call for extra care with questions about suicide, self-harm,
+      abuse, medication, and other sensitive topics, including clear guidance on urgent support
+      where appropriate.
     </p>
-
-    <h2>3. Preserve editorial review</h2>
     <p>
-      AI can support drafting and structuring, but publication should preserve human editorial accountability and a future path for clinical review.
-    </p>
-
-    <h2>4. Build privacy-safe intelligence</h2>
-    <p>
-      The platform should learn from aggregate topic demand and search behavior without exploiting individual health vulnerability.
+      Read our <a href="/editorial-policy/">editorial policy</a> for more about publication
+      and updates. Our <a href="/privacy/">privacy policy</a> explains how Deeper handles
+      information when you use the site.
     </p>
   </EditorialStaticLayout>
 </BaseLayout>

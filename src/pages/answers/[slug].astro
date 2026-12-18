@@ -2,8 +2,8 @@
 import CrisisBanner from '@/components/CrisisBanner.astro';
 import DiscoveryRow from '@/components/DiscoveryRow.astro';
 import QuestionContextPanel from '@/components/QuestionContextPanel.astro';
-import RelatedTrail from '@/components/RelatedTrail.astro';
-import PractitionerCallout from '@/components/PractitionerCallout.astro';
+import {pilotLinks,pilotSearchTitles} from '@/data/discovery-pilot';
+
 import SourceRefsBlock from '@/components/sidebar/SourceRefsBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { isAdhdHubSlug } from '@/lib/adhd-hub';
@@ -37,7 +37,7 @@ import {
   truncate,
   type RelatedContentContext,
 } from '@/lib/content';
-import { getAnswerPractitionerLink } from '@/lib/practitioner-links';
+
 import { getAlexPeachtreeVideoReferral } from '@/data/alex-peachtree-video-referrals';
 import { resolveSemanticEnrichmentSync, getPilotEnrichmentBySlug } from '@/lib/semantic-enrichment';
 import { CONTENT_LICENSE_URL, organizationId, siteUrl, websiteId, FOUNDER_PERSON_ID } from '@/lib/site';
@@ -94,7 +94,9 @@ if (!question) {
 const allQuestions = suppliedQuestions ?? (await getQuestions());
 const relatedContext = suppliedRelatedContext ?? buildRelatedContentContext(allQuestions);
 const allModalities = await getModalities();
-const relatedQuestions = getRelatedQuestions(question, allQuestions, 4, relatedContext);
+const algorithmic = getRelatedQuestions(question, allQuestions, 4, relatedContext);
+const featured = relatedContext.bySlug.get(pilotLinks[question.slug]);
+const relatedQuestions = featured ? [featured, ...algorithmic.filter(q=>q.slug!==featured.slug)].slice(0,4) : algorithmic;
 const relatedModalities = getModalityCardsForAnswer(question.slug, allModalities);
 const category = displayCategory(question);
 const displayTitle = getAnswerDisplayTitle(question);
@@ -106,8 +108,10 @@ const followUpQuestions = resolveFollowUpQuestions(question, allQuestions, relat
 const primaryTheme = getPrimaryTheme(question);
 const updatedAt = question.updated_at || question.created_at;
 const crisisSensitive = isCrisisSensitive(question);
+const couples = ['tell-my-partner-i-feel-disconnected','how-can-couples-rebuild-trust-after-lying','when-is-imago-relationship-therapy-a-good-fit-for-couples'].includes(question.slug);
+const attention = ['how-do-i-manage-adhd-burnout','how-do-i-cope-with-adhd-time-blindness','how-do-i-stay-focused-at-work-with-adhd'].includes(question.slug);
 const careNote = getCareNote(question, crisisSensitive);
-const title = `${displayTitle} | Deeper Global`;
+const title = `${pilotSearchTitles[question.slug] || displayTitle} | Deeper Global`;
 const description = getAnswerMetaDescription(question);
 const citation = getQuestionCitation(question);
 const stagedExperiencing = question.staging_what_you_might_be_experiencing?.trim() ?? '';
@@ -134,7 +138,7 @@ const answerId = `${answerUrl}#accepted-answer`;
 const articleId = `${answerUrl}#article`;
 const pageId = `${answerUrl}#webpage`;
 const shouldIndex = shouldIndexQuestion(question);
-const practitionerLink = getAnswerPractitionerLink(question.slug);
+
 const alexVideoReferral = getAlexPeachtreeVideoReferral(question.slug);
 const isAiMentalHealthAnswer = isAiMentalHealthSprintQuestion(question);
 const isAdhdHubAnswer = isAdhdHubSlug(question.slug);
@@ -426,8 +430,14 @@ const jsonLd = {
             id="answer-summary"
             data-ai-section="answer-summary"
           >
-            {displayLede}
+             {displayLede}
           </p>
+          {stagedExperiencingHtml && stagedCanHelpHtml && stagedReachOutHtml && (
+            <nav class="reader-nav" aria-label="Jump to a section">
+              <a href="#practical">What can help</a><a href="#reach-out">When to reach out</a>
+              {hasTrustSidebar && <a href="#credits">Who contributed</a>}
+            </nav>
+          )}
 
           {
             keyTakeaways.length > 0 && (
@@ -462,11 +472,11 @@ const jsonLd = {
                     <div set:html={stagedExperiencingHtml} />
                   </section>
                   <section class="answer-section" data-ai-section="can-help">
-                    <h2>What can help</h2>
+                    <h2 id="practical">What can help</h2>
                     <div set:html={stagedCanHelpHtml} />
                   </section>
                   <section class="answer-section" data-ai-section="reach-out">
-                    <h2>When to reach out</h2>
+                    <h2 id="reach-out">When to reach out</h2>
                     <div set:html={stagedReachOutHtml} />
                   </section>
                 </div>
@@ -475,19 +485,6 @@ const jsonLd = {
               )
             }
           </section>
-
-          {
-            practitionerLink && (
-              <div class="answer-supplement">
-                <PractitionerCallout
-                  title={practitionerLink.title}
-                  body={practitionerLink.body}
-                  href={practitionerLink.href}
-                  label={practitionerLink.label}
-                />
-              </div>
-            )
-          }
 
           {
             alexVideoReferral && (
@@ -504,6 +501,15 @@ const jsonLd = {
             )
           }
 
+          {(attention || couples) && !crisisSensitive && (
+            <aside class="practice-route" data-practice={couples?'p01':'p02'} aria-label="Optional practice information">
+              <p class="region">{couples?'Sandy Springs, Georgia':'California · Georgia telehealth'}</p>
+              <h2>{couples?'Considering couples therapy?':'Looking for support with adult ADHD?'}</h2>
+              <p>{couples?'Michelle Morris, LPC, offers a free 20-minute consultation to discuss what you and your partner want help with.':'Michel Bordeau, LCSW, offers therapy for neurodivergent adults. For formal testing, ask about assessment options separately.'}</p>
+              <a href={couples?'https://michellemorrislpc.com/contact?utm_source=deeper_global&utm_medium=referral':'https://www.gentherapy.org/contact/?utm_source=deeper_global&utm_medium=referral'} rel="sponsored noopener noreferrer" data-care-link="true">Explore a consultation ↗</a>
+              <small>Participating Deeper Websites practice. Confirm fit, fees and availability directly.</small>
+            </aside>
+          )}
           {semanticEnrichment ? (
             <div class="answer-supplement">
               <QuestionContextPanel enrichment={semanticEnrichment} />
@@ -511,7 +517,7 @@ const jsonLd = {
           ) : null}
 
           <section class="answer-citation" id="citation" aria-label="Citation metadata" data-ai-section="citation">
-            <h2>How to cite this answer</h2>
+            <details><summary style="cursor:pointer;font-weight:600">How to cite this answer</summary>
             <dl>
               <div>
                 <dt>Title</dt>
@@ -529,18 +535,18 @@ const jsonLd = {
                 <dt>Updated</dt>
                 <dd>{formatDate(citation.dateModified)}</dd>
               </div>
-            </dl>
+            </dl></details>
           </section>
 
-          <RelatedTrail related={relatedQuestions} />
+
         </div>
       </div>
 
       <aside class="answer-sidebar" aria-label="Answer context">
         {
           hasTrustSidebar && (
-            <section class="sidebar-block answer-trust-panel" aria-label="Editorial review information" data-ai-section="editorial-trust">
-              <p class="sidebar-block-heading">Trust</p>
+            <section id="credits" class="sidebar-block answer-trust-panel" aria-label="Editorial review information" data-ai-section="editorial-trust">
+              <p class="sidebar-block-heading">Behind this answer</p>
 
               <AnswerAttributionBlock attribution={attribution} />
 
@@ -598,7 +604,7 @@ const jsonLd = {
         >
           <div class="container">
             <p class="tier-index">Related questions</p>
-            <h2 class="tier-heading" id="answer-related-heading">More answers in {category}</h2>
+            <h2 class="tier-heading" id="answer-related-heading">Where would you like to go next?</h2>
             <div class="discovery-list answer-related-list">
               {relatedQuestions.map((related) => (
                 <DiscoveryRow question={related} headingLevel={3} summaryMaxLength={168} />
@@ -610,3 +616,13 @@ const jsonLd = {
     }
   </main>
 </BaseLayout>
+<style>
+.reader-nav{display:flex;flex-wrap:wrap;gap:.65rem 1.4rem;margin:1.5rem 0;font:500 .9rem/1.6 Inter,sans-serif}
+.reader-nav a{color:#77412d;text-decoration:underline;text-underline-offset:.28em}
+#practical,#reach-out,#credits{scroll-margin-top:7rem}
+.practice-route{border-top:2px solid #914e32;margin:2.5rem 0;padding:1.5rem clamp(1rem,4vw,2rem);background:#efe7da;color:#1f211d}
+.practice-route h2{font:500 clamp(1.65rem,3vw,2.05rem)/1.2 'Noto Serif Display',Georgia,serif;margin:.65rem 0}
+.practice-route .region{font:600 .75rem/1.5 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#77412d}
+.practice-route a{display:inline-flex;padding:.8rem 1rem;color:white;background:#162b3e;margin:.7rem 0;font:500 .96rem/1.4 Inter,sans-serif}
+.practice-route small{display:block;font:400 .8rem/1.55 Inter,sans-serif;color:#50483f}
+</style>
