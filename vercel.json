@@ -110,6 +110,101 @@
       "permanent": true
     },
     {
+      "source": "/entities/therapy-and-care-navigation",
+      "destination": "/topics/therapy-and-care-navigation/",
+      "permanent": true
+    },
+    {
+      "source": "/entities/therapy-and-care-navigation/",
+      "destination": "/topics/therapy-and-care-navigation/",
+      "permanent": true
+    },
+    {
+      "source": "/entities/gender-sexuality-and-intimacy",
+      "destination": "/topics/gender-sexuality-and-intimacy/",
+      "permanent": true
+    },
+    {
+      "source": "/entities/gender-sexuality-and-intimacy/",
+      "destination": "/topics/gender-sexuality-and-intimacy/",
+      "permanent": true
+    },
+    {
+      "source": "/entities/trauma-and-safety",
+      "destination": "/topics/trauma-and-safety/",
+      "permanent": true
+    },
+    {
+      "source": "/entities/trauma-and-safety/",
+      "destination": "/topics/trauma-and-safety/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Anxiety%20%26%20Stress",
+      "destination": "/categories/anxiety-and-stress/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Anxiety%20%26%20Stress/",
+      "destination": "/categories/anxiety-and-stress/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Identity%20%26%20Self-Worth",
+      "destination": "/categories/identity-and-self-worth/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Identity%20%26%20Self-Worth/",
+      "destination": "/categories/identity-and-self-worth/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Relationship%20Insecurity",
+      "destination": "/categories/relationship-insecurity/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/Relationship%20Insecurity/",
+      "destination": "/categories/relationship-insecurity/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/why-do-i-feel-anxious-even-when-nothing-190648-005",
+      "destination": "/answers/why-do-i-feel-anxious-even-when-nothing-bad-is-happening/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/why-do-i-feel-anxious-even-when-nothing-190648-005/",
+      "destination": "/answers/why-do-i-feel-anxious-even-when-nothing-bad-is-happening/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/what-should-i-do-if-im-being-pressured-to-have-sex",
+      "destination": "/answers/what-should-i-do-if-im-being-pressured-t-186032-014/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/what-should-i-do-if-im-being-pressured-to-have-sex/",
+      "destination": "/answers/what-should-i-do-if-im-being-pressured-t-186032-014/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/why-do-i-feel-so-misunderstood-by-everyo-186032-016",
+      "destination": "/answers/how-do-i-deal-with-feeling-misunderstood-by-e-177941-029/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/why-do-i-feel-so-misunderstood-by-everyo-186032-016/",
+      "destination": "/answers/how-do-i-deal-with-feeling-misunderstood-by-e-177941-029/",
+      "permanent": true
+    },
+    {
+      "source": "/answers/why-do-i-feel-guilty-for-doubting-my-fai-181083-035/",
+      "destination": "/answers/why-do-i-feel-guilty-for-questioning-my-religious--186602-025/",
+      "permanent": true
+    },
+    {
       "source": "/openapi.json",
       "destination": "/api/v1/openapi.json",
       "permanent": true

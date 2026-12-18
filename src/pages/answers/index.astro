@@ -3,6 +3,7 @@ import AnswersLibraryLayout from '@/components/answers-library/AnswersLibraryLay
 import DiscoveryRow from '@/components/DiscoveryRow.astro';
 import EmptyState from '@/components/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { libraryPageLinks } from '@/lib/content';
 import { buildAnswersSidebarData } from '@/lib/answers-sidebar';
 import { orderAnswersLibrary } from '@/lib/answers-library-order';
 import { getQuestions } from '@/lib/supabase';
@@ -10,6 +11,7 @@ import { filterPublishableQuestions } from '@/lib/indexing-policy';
 
 const questions = orderAnswersLibrary(filterPublishableQuestions(await getQuestions()));
 const sidebar = buildAnswersSidebarData(questions);
+const page = 1;
 const pageSize = 48;
 const visibleQuestions = questions.slice(0, pageSize);
 const totalPages = Math.ceil(questions.length / pageSize);
@@ -24,16 +26,17 @@ const totalPages = Math.ceil(questions.length / pageSize);
     <section class="catalog-hero">
       <div class="container">
         <p class="eyebrow">Answer library</p>
-        <h1>Mental health questions and answers.</h1>
-        <p class="lede">A structured library of clear, vetted answers for people seeking context before, during, or after care.</p>
-        <form class="catalog-search answer-search" action="/answers/" method="get" role="search" aria-label="Search mental health answers">
+        <h1>What’s on your mind?</h1>
+        <p class="lede">Try a few words or a question. This search runs in your browser.</p>
+        <form class="catalog-search answer-search" style="display:flex;gap:.5rem;align-items:center" action="/answers/" method="get" role="search" aria-label="Search mental health answers">
           <input
-            id="answer-search-input"
-            name="q"
+            id="answer-search-input" style="min-width:0;flex:1"
+            aria-label="Search the answer library"
             type="search"
             placeholder="Search the answer library"
             autocomplete="off"
           />
+          <button type="submit" style="padding:.9rem 1.2rem;background:#162b3e;color:white;border:0;border-radius:.35rem;cursor:pointer">Search</button>
         </form>
       </div>
     </section>
@@ -41,7 +44,7 @@ const totalPages = Math.ceil(questions.length / pageSize);
     <section class="section answers-library-body">
       <div class="container">
         <AnswersLibraryLayout sidebar={sidebar}>
-          <p class="search-status" id="answer-search-status" hidden></p>
+          <p class="search-status" id="answer-search-status" role="status" hidden></p>
           <div class="discovery-list answer-list" id="answer-results">
             {
               visibleQuestions.length ? (
@@ -56,9 +59,16 @@ const totalPages = Math.ceil(questions.length / pageSize);
           </div>
           {
             totalPages > 1 && (
-              <nav class="pagination" aria-label="Answer library pages" id="answer-pagination">
-                <span>Page 1 of {totalPages}</span>
-                <a href="/answers/page/2/">Next</a>
+              <nav class="pagination" aria-label="Answer library pages" id="answer-pagination" style="flex-wrap: wrap;">
+                {libraryPageLinks(page, totalPages).map(({ number, href, rel }) => (
+                  number === page ? (
+                    <span aria-current="page">Page {page} of {totalPages}</span>
+                  ) : (
+                    <a href={href} rel={rel} aria-label={rel === 'prev' ? 'Previous page' : rel === 'next' ? 'Next page' : `Page ${number}`}>
+                      {rel === 'prev' ? 'Previous' : rel === 'next' ? 'Next' : number}
+                    </a>
+                  )
+                ))}
               </nav>
             )
           }
@@ -147,34 +157,6 @@ const totalPages = Math.ceil(questions.length / pageSize);
       return score;
     }
 
-    function safeSearchTerm(value: string) {
-      return normalize(value)
-        .replace(/\b[\w.%+-]+@[\w.-]+\.[a-z]{2,}\b/g, '[email]')
-        .replace(/\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}\b/g, '[phone]')
-        .slice(0, 80);
-    }
-
-    function searchIntentStage(value: string) {
-      const text = normalize(value);
-      if (/suicide|self harm|overdose|crisis|unsafe|danger/.test(text)) return 'risk_support';
-      if (/therapy|therapist|counseling|treatment|professional help|support/.test(text)) return 'care_navigation';
-      if (/partner|relationship|conflict|parent|family|friend|co parent/.test(text)) return 'relationship_navigation';
-      if (/identity|self worth|belong|meaning|purpose|esteem/.test(text)) return 'identity_meaning';
-      if (/cope|calm|manage|stop|what should i do|how can i/.test(text)) return 'self_management';
-      return 'understanding_symptom';
-    }
-
-    function searchSensitivity(value: string) {
-      const text = normalize(value);
-      if (/suicide|self harm|overdose|crisis|unsafe|danger/.test(text)) return 'crisis-sensitive';
-      if (/addiction|substance|sobriety|relapse|withdrawal|porn/.test(text)) return 'addiction';
-      if (/trauma|ptsd|flashback|grief/.test(text)) return 'trauma';
-      if (/abuse|violence|coercion|stalking/.test(text)) return 'abuse';
-      if (/teen|child|parenting|minor/.test(text)) return 'minor';
-      if (/medication|antidepressant|ssri|snri|prescription/.test(text)) return 'medication';
-      return 'standard';
-    }
-
     function resultTemplate(
       item: { title: string; summary: string; category: string; categoryUrl: string; url: string; updated: string },
       index: number
@@ -258,27 +240,22 @@ const totalPages = Math.ceil(questions.length / pageSize);
         ? `Showing ${results.length} result${results.length === 1 ? '' : 's'} for "${trimmedQuery}".`
         : `No direct matches for "${trimmedQuery}" yet. Try a broader phrase like anxiety, addiction, therapy, grief, or relationship.`;
 
-      const topResult = results[0];
-
-      window.deeperTrackEvent?.('site_search_performed', {
-        content_type: 'search',
-        category: topResult?.category,
-        search_topic: topResult?.category,
-        search_term: safeSearchTerm(trimmedQuery),
-        search_token_count: normalize(trimmedQuery).split(' ').filter(Boolean).length,
-        search_result_count: results.length,
-        search_has_results: results.length > 0,
-        intent_stage: searchIntentStage(trimmedQuery),
-        sensitivity: searchSensitivity(trimmedQuery),
-      });
-
+      window.deeperTrackEvent?.('site_search_performed',{content_type:'search',search_result_count:results.length});
       resultsElement.innerHTML = results.length
         ? results.map(resultTemplate).join('')
         : '<article class="discovery-row"><h2 class="discovery-row-title">No matching answers found</h2><p class="discovery-summary">Try a broader search term or browse the full answer library.</p></article>';
     }
 
     const initialQuery = new URLSearchParams(window.location.search).get('q') ?? '';
-    void runSearch(initialQuery);
+    const original = resultsElement?.innerHTML || '';
+    if (initialQuery) {history.replaceState(null,'',location.pathname);void runSearch(initialQuery);}
+    searchInput?.form?.addEventListener('submit', e=>{e.preventDefault();void runSearch(searchInput.value);});
+    searchInput?.addEventListener('input',()=>{
+      if(!searchInput.value.trim() && resultsElement && statusElement){
+        resultsElement.innerHTML=original; statusElement.hidden=true;
+        if(paginationElement) paginationElement.hidden=false;
+      }
+    });
 
     resultsElement?.addEventListener('click', (event) => {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-search-result="true"]') : null;
@@ -286,11 +263,7 @@ const totalPages = Math.ceil(questions.length / pageSize);
 
       window.deeperTrackEvent?.('site_search_result_clicked', {
         content_type: 'search',
-        search_term: safeSearchTerm(searchInput?.value ?? initialQuery),
         search_result_position: Number(link.dataset.searchResultPosition ?? 0),
-        category: link.dataset.searchResultCategory,
-        search_topic: link.dataset.searchResultCategory,
-        target_path: link.getAttribute('href') ?? undefined,
       });
     });
   </script>
