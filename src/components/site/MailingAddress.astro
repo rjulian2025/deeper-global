@@ -1,0 +1,15 @@
+---
+import { deeperMailingAddressLabel, DEEPER_MAILING_ADDRESS_LINE } from '@/lib/site';
+
+type Props = {
+  /** Render the street line only (when the surrounding copy supplies the label). */
+  addressOnly?: boolean;
+  class?: string;
+};
+
+const { addressOnly = false, class: className } = Astro.props;
+---
+
+<p class:list={['site-mailing-address', className]}>
+  {addressOnly ? DEEPER_MAILING_ADDRESS_LINE : deeperMailingAddressLabel()}
+</p>

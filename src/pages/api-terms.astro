@@ -1,5 +1,6 @@
 ---
 import EditorialStaticLayout from '@/components/editorial/EditorialStaticLayout.astro';
+import SiteContactBlock from '@/components/site/SiteContactBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteUrl, websiteId } from '@/lib/site';
 
@@ -79,6 +80,8 @@ const jsonLd = {
         </p>
       </article>
     </div>
+
+    <SiteContactBlock />
   </EditorialStaticLayout>
 </BaseLayout>
 

@@ -40,3 +40,18 @@ export const QV_BRANDS_ORGANIZATION_ID = 'https://www.qvbrands.com/#organization
 export function aboutPageId() {
   return `${siteUrl('/about/')}#webpage`;
 }
+
+/** Shared public line; never use a personal cell number on Deeper properties. */
+export const DEEPER_PUBLIC_PHONE_DISPLAY = '(404) 688-0088';
+export const DEEPER_PUBLIC_PHONE_TEL = '+14046880088';
+
+/**
+ * USPS Street Addressing mailbox for Deeper Global correspondence (CAN-SPAM / legal).
+ * Visible HTML only; do not emit in Organization/LocalBusiness/PostalAddress JSON-LD.
+ */
+export const DEEPER_MAILING_ADDRESS_LINE =
+  '520 W Ponce de Leon Ave #1441, Decatur, GA 30031';
+
+export function deeperMailingAddressLabel() {
+  return `Mailing address: ${DEEPER_MAILING_ADDRESS_LINE}`;
+}
