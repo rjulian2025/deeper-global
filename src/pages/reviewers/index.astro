@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublicDirectoryReviewers } from '@/data/reviewers';
+import { getPublicContributorRouteProfiles } from '@/lib/contributor-profiles';
 import '@/styles/reviewer-profile.css';
 
-const directoryReviewers = getPublicDirectoryReviewers();
+const directoryReviewers = getPublicContributorRouteProfiles();
 ---
 
 <BaseLayout
   title="Clinical Reviewers & Contributors | Deeper Global"
-  description="Meet the clinicians and editorial reviewers associated with selected Deeper Global mental health answers."
+  description="Explore participating clinicians, their specialties and practices, and Deeper Global’s existing answer reviewers."
   canonicalPath="/reviewers"
 >
   <main class="discovery-surface reviewer-profile">
@@ -23,11 +23,9 @@ const directoryReviewers = getPublicDirectoryReviewers();
     <section class="reviewer-hero">
       <div class="container">
         <p class="eyebrow">Reviewers and contributors</p>
-        <h1>Who is associated with our answers</h1>
+        <h1>Meet the clinicians and contributors</h1>
         <p class="reviewer-designation">
-          Some Deeper Global answers name a clinical reviewer, clinical contributor, or editorial reviewer. Labels and
-          dates depend on the attribution type; specialty-based contributor assignments do not imply page-by-page clinical
-          review.
+          Explore practice expertise and the clinicians participating in the Deeper network. A profile does not indicate that a clinician reviewed an answer. Look for the specific review label and date on the answer itself.
         </p>
       </div>
     </section>
@@ -46,6 +44,7 @@ const directoryReviewers = getPublicDirectoryReviewers();
                 </p>
                 {reviewer.designation && <p class="reviewer-directory-designation">{reviewer.designation}</p>}
                 <p class="discovery-summary">{reviewer.bio}</p>
+                {reviewer.practiceName && <p class="editorial-meta">{reviewer.practiceName}</p>}
               </article>
             ))
           }
