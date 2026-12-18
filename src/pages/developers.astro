@@ -1,5 +1,6 @@
 ---
 import EditorialStaticLayout from '@/components/editorial/EditorialStaticLayout.astro';
+import SiteContactBlock from '@/components/site/SiteContactBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteUrl } from '@/lib/site';
 
@@ -131,9 +132,11 @@ anxiety = [
       <p>
         The public endpoints are a developer preview. For commercial licensing, bulk use,
         custom feeds, private keys, or MCP integration support, review the
-        <a href="/api-terms/">API terms</a> and contact Deeper Global.
+        <a href="/api-terms/">API terms</a> and contact Deeper Global using the details below.
       </p>
     </div>
+
+    <SiteContactBlock />
   </EditorialStaticLayout>
 </BaseLayout>
 

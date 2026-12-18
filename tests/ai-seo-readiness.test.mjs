@@ -3,6 +3,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
+const EXPECTED_MAILING_LABEL =
+  'Mailing address: 520 W Ponce de Leon Ave #1441, Decatur, GA 30031';
+
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const distPreview = join(root, 'dist-preview');
@@ -58,6 +61,21 @@ test('BaseLayout emits Organization, WebSite, and Person nodes', () => {
   assert.ok(types.has('Organization'), 'Organization node present');
   assert.ok(types.has('WebSite'), 'WebSite node present');
   assert.ok(types.has('Person'), 'Person node present (Rick Julian @id)');
+  const organization = json['@graph'].find((n) => n['@type'] === 'Organization');
+  assert.ok(organization, 'Organization node present');
+  assert.equal(organization.address, undefined, 'Organization must not carry a PostalAddress');
+});
+
+test('Site footer shows USPS mailing address and JSON-LD does not embed it', () => {
+  const indexPath = join(distPreview, 'index.html');
+  if (!existsSync(indexPath)) return;
+  const html = readFileSync(indexPath, 'utf8');
+  assert.ok(html.includes(EXPECTED_MAILING_LABEL), 'Footer lists labeled mailing address');
+  assert.ok(html.includes('#1441'), 'Mailbox unit uses #1441');
+  const json = extractJsonLd(html);
+  const graph = JSON.stringify(json?.['@graph'] ?? json ?? {});
+  assert.ok(!graph.includes('520 W Ponce de Leon Ave'), 'Mailing address must not appear in JSON-LD');
+  assert.ok(!graph.includes('streetAddress'), 'JSON-LD must not include streetAddress');
 });
 
 test('Every page includes one or more primary CTAs and they share one destination per page', () => {

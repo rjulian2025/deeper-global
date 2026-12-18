@@ -1,5 +1,6 @@
 ---
 import EditorialStaticLayout from '@/components/editorial/EditorialStaticLayout.astro';
+import SiteContactBlock from '@/components/site/SiteContactBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { CONTENT_LICENSE_NAME, CONTENT_LICENSE_URL, siteUrl } from '@/lib/site';
 ---
@@ -60,5 +61,7 @@ import { CONTENT_LICENSE_NAME, CONTENT_LICENSE_URL, siteUrl } from '@/lib/site';
     <p>
       <a href="/editorial-policy/">Editorial policy</a> · <a href="/protocol/">Trust protocol</a> · <a href="/privacy/">Privacy</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api-terms/">API terms</a>
     </p>
+
+    <SiteContactBlock />
   </EditorialStaticLayout>
 </BaseLayout>

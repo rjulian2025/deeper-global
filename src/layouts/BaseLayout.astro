@@ -7,6 +7,7 @@ import {
   QV_BRANDS_ORGANIZATION_ID,
   siteUrl,
   SITE_NAME,
+  deeperMailingAddressLabel,
   websiteId,
 } from '@/lib/site';
 import {
@@ -262,18 +263,21 @@ const structuredData = {
       <div class="nav-overlay" aria-hidden="true"></div>
       <slot />
       <footer class="footer">
-        <div class="container footer-row">
-          <span>Evidence-informed mental health answers. Not a substitute for care.</span>
-          <span>
-            <a href="/protocol/">Trust protocol</a>
-            <a href="/editorial-policy/">Editorial policy</a>
-            <a href="/ai-use/">AI use</a>
-            <a href="/llms.txt">llms.txt</a>
-            <a href="/developers/">Developers</a>
-            <a href="/api-terms/">API terms</a>
-            <a href="/privacy/">Privacy</a>
-            <a href="tel:+14046880088" data-cta="call" aria-label="Call (404) 688-0088">(404) 688-0088</a>
-          </span>
+        <div class="container footer-inner">
+          <div class="footer-row">
+            <span>Evidence-informed mental health answers. Not a substitute for care.</span>
+            <span>
+              <a href="/protocol/">Trust protocol</a>
+              <a href="/editorial-policy/">Editorial policy</a>
+              <a href="/ai-use/">AI use</a>
+              <a href="/llms.txt">llms.txt</a>
+              <a href="/developers/">Developers</a>
+              <a href="/api-terms/">API terms</a>
+              <a href="/privacy/">Privacy</a>
+              <a href="tel:+14046880088" data-cta="call" aria-label="Call (404) 688-0088">(404) 688-0088</a>
+            </span>
+          </div>
+          <p class="footer-mailing">{deeperMailingAddressLabel()}</p>
         </div>
       </footer>
     </div>
