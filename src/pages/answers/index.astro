@@ -207,9 +207,13 @@ const totalPages = Math.ceil(questions.length / pageSize);
       return searchIndexPromise;
     }
 
+    // The first request downloads the whole index. An edit or a newer
+    // submission must invalidate both the results and the error handler.
+    let searchRevision = 0;
     async function runSearch(query: string) {
       if (!resultsElement || !statusElement) return;
 
+      const revision = ++searchRevision;
       const trimmedQuery = query.trim();
       if (!trimmedQuery) return;
 
@@ -217,12 +221,14 @@ const totalPages = Math.ceil(questions.length / pageSize);
       try {
         index = await loadSearchIndex();
       } catch {
+        if (revision !== searchRevision) return;
         // Graceful failure: keep the server-rendered library usable.
         statusElement.hidden = false;
         statusElement.textContent = 'Search is temporarily unavailable. Browse the library below or try again shortly.';
         return;
       }
 
+      if (revision !== searchRevision) return;
       const results = index
         .map((item) => ({
           item,
@@ -251,6 +257,7 @@ const totalPages = Math.ceil(questions.length / pageSize);
     if (initialQuery) {history.replaceState(null,'',location.pathname);void runSearch(initialQuery);}
     searchInput?.form?.addEventListener('submit', e=>{e.preventDefault();void runSearch(searchInput.value);});
     searchInput?.addEventListener('input',()=>{
+      searchRevision++;
       if(!searchInput.value.trim() && resultsElement && statusElement){
         resultsElement.innerHTML=original; statusElement.hidden=true;
         if(paginationElement) paginationElement.hidden=false;
