@@ -5,10 +5,11 @@ import {
   getPeachtreePsychologyOrganization,
   getPublishableClinicalContributors,
 } from '@/data/clinical-contributors';
+import { ACTIVE_PEACHTREE_SLUGS } from '@/data/clinical-contributors/activation';
 import { siteUrl, websiteId } from '@/lib/site';
 
 const org = getPeachtreePsychologyOrganization();
-const publishable = getPublishableClinicalContributors();
+const publishable = getPublishableClinicalContributors().filter(c => ACTIVE_PEACHTREE_SLUGS.has(c.slug));
 const pageUrl = siteUrl(org.url);
 
 const specialties = [...new Set(publishable.flatMap((c) => c.specialties))].sort((a, b) =>

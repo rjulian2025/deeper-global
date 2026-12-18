@@ -3,11 +3,13 @@ import {
   type ClinicalContributor,
 } from '@/data/clinical-contributors';
 import { clinicalContributorToReviewerProfile } from '@/data/clinical-contributors/to-reviewer-profile';
+import { ACTIVE_PEACHTREE_SLUGS } from '../data/clinical-contributors/activation';
+import { networkParticipants } from '@/data/clinical-contributors/network-participants';
 import { reviewerProfiles, type ReviewerProfile } from '@/data/reviewers';
 
 export type ContributorRouteProfile = ReviewerProfile & {
   activation: {
-    source: 'legacy_reviewer' | 'peachtree_contributor';
+    source: 'legacy_reviewer' | 'peachtree_contributor' | 'network_participant';
     profileStatus: 'complete' | 'incomplete';
     indexable: boolean;
     publicDirectory: boolean;
@@ -26,10 +28,13 @@ export function getNewPeachtreeRouteProfiles(): ContributorRouteProfile[] {
 
 export function toRouteProfile(contributor: ClinicalContributor): ContributorRouteProfile {
   const base = clinicalContributorToReviewerProfile(contributor);
-  const indexable = false; // Phase C: keep noindex until apply + approval
-  const publicDirectory = false; // keep out of /reviewers/ directory until activation
+  const publicDirectory = ACTIVE_PEACHTREE_SLUGS.has(contributor.slug)
+    && contributor.profileStatus === 'complete'
+    && contributor.assignmentEligibility === 'public';
+  const indexable = publicDirectory;
   return {
     ...base,
+    ...(publicDirectory ? { trustRoleLabel: 'Participating clinician', disclaimer: 'This profile describes practice expertise. Participation does not indicate review or approval of any individual answer. Confirm services and availability with the practice.' } : {}),
     activation: {
       source: 'peachtree_contributor',
       profileStatus: contributor.profileStatus,
@@ -51,7 +56,17 @@ export function getAllReviewerRouteProfiles(): ContributorRouteProfile[] {
       assignmentEligibility: 'public',
     },
   }));
-  return [...legacy, ...getNewPeachtreeRouteProfiles()];
+  return [...legacy, ...getNewPeachtreeRouteProfiles(), ...networkParticipants.map((profile): ContributorRouteProfile => ({
+    ...profile,
+    activation: {
+      source: 'network_participant', profileStatus: 'complete',
+      indexable: true, publicDirectory: true, assignmentEligibility: 'participation_only',
+    },
+  }))];
+}
+
+export function getPublicContributorRouteProfiles() {
+  return getAllReviewerRouteProfiles().filter(p => p.activation.publicDirectory);
 }
 
 export function buildProfileReadinessRows(proposedCounts: Map<string, number>) {

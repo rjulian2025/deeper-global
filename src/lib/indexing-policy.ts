@@ -1,3 +1,4 @@
+import { ACTIVE_PEACHTREE_SLUGS } from '../data/clinical-contributors/activation';
 import type { Question } from './supabase';
 import { shouldIndexQuestion } from './content';
 import { isTopicIndexable } from './topic-content';
@@ -106,7 +107,7 @@ export function shouldIncludePathInSitemap(pathname: string) {
   // Organization contributor pages stay out of sitemap until activation approval.
   if (path.startsWith('/organizations/')) return false;
   const reviewerMatch = path.match(/^\/reviewers\/([^/]+)\/$/);
-  if (reviewerMatch && PREPARED_NONINDEX_REVIEWER_SLUGS.has(reviewerMatch[1])) return false;
+  if (reviewerMatch && PREPARED_NONINDEX_REVIEWER_SLUGS.has(reviewerMatch[1]) && !ACTIVE_PEACHTREE_SLUGS.has(reviewerMatch[1])) return false;
   if (path.startsWith('/topics/')) {
     // /topics/ itself (the index) always stays out; child topic pages are an allowlist
     // driven by topic-content.ts `indexable`, not a blanket prefix exclusion.
