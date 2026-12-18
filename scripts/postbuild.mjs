@@ -15,7 +15,7 @@ if (isPreviewBuild) {
 
   if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'codex/deeper-indexation-20261218') {
     const {writeFileSync,readFileSync} = await import('node:fs');
-    const origin='https://www.deeper.global';
+    const {join}=await import('node:path');const origin='https://www.deeper.global';
     const sitemap=await (await fetch(origin+'/sitemap-0.xml')).text();
     const paths=[...sitemap.matchAll(/<loc>https:\/\/www\.deeper\.global\/([^<]*)<\/loc>/g)].map(m=>m[1]);
     if(paths.length!==1197)throw Error('Inventory changed '+paths.length);
