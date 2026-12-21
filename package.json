@@ -136,6 +136,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.2",
     "@astrojs/sitemap": "^3.7.2",
+    "@fontsource/inter": "^5.2.6",
+    "@fontsource/noto-serif-display": "^5.2.8",
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.54.0",
     "astro": "^6.2.0",

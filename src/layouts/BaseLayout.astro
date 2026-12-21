@@ -1,5 +1,11 @@
 ---
 import '../styles/global.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/noto-serif-display/500.css';
+import '@fontsource/noto-serif-display/600.css';
+import '@fontsource/noto-serif-display/500-italic.css';
 import {
   FOUNDER_PERSON_ID,
   FOUNDER_PERSON_URL,
@@ -184,32 +190,15 @@ const structuredData = {
     {loadAnalytics && (
       <>
         <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-        <script is:inline define:vars={{ gaMeasurementId }}>
+        <script is:inline>
           window.dataLayer = window.dataLayer || [];
-          window.gtag = function gtag(){window.dataLayer.push(arguments);}
-          // Obvious bots/headless browsers skip GA4 config so no page_view (and
-          // no custom events from the IIFE below) are sent. The gtag loader
-          // only defines the queue — it sends no data without a config command.
-          // Bots may still crawl (see robots.txt); they just are not counted.
-          if (!/(bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|pingdom|uptime|monitor|bytespider|gptbot|claudebot|perplexitybot|ccbot|googlebot|bingbot|semrush|ahrefs|dotbot|petalbot|youbot|omgilibot|facebookbot|diffbot|applebot-extended)/i.test(navigator.userAgent)) {
-            window.gtag('js', new Date());
-            window.gtag('config', gaMeasurementId, {
-              page_location: location.origin+(location.pathname.startsWith('/answers/')?'/answers/':location.pathname),
-              page_title: location.pathname.startsWith('/answers/')?'Answer library':document.title,
-              page_path: location.pathname.startsWith('/answers/')?'/answers/':location.pathname,
-            });
-          }
+          window.gtag = function gtag() {
+            window.dataLayer.push(arguments);
+          };
         </script>
       </>
     )}
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Display:ital,wght@0,500;0,600;1,500&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <div class="site-shell">
@@ -240,14 +229,14 @@ const structuredData = {
             <a href="/protocol/">Protocol</a>
             <a href="/about/">About</a>
           </div>
-          <a class="nav-cta" href="/answers/" data-cta="primary">
-            <span class="nav-cta-full">Ask anything</span>
+          <a class="nav-cta" href="/answers/" data-cta="primary" aria-label="Ask anything">
+            <span class="nav-cta-full" aria-hidden="true">Ask anything</span>
             <span class="nav-cta-short" aria-hidden="true">Ask</span>
           </a>
           <a class="nav-call" href="tel:+14046880088" data-cta="call" aria-label="Call (404) 688-0088">(404) 688-0088</a>
         </nav>
       </header>
-      <nav id="nav-drawer" class="nav-drawer" aria-label="Site navigation" aria-hidden="true">
+      <nav id="nav-drawer" class="nav-drawer" aria-label="Site navigation" aria-hidden="true" inert>
         <div class="nav-drawer-inner">
           <a href="/answers/">Answers</a>
           <a href="/modalities/">Modalities</a>
@@ -281,6 +270,49 @@ const structuredData = {
         </div>
       </footer>
     </div>
+    <script is:inline>
+      (() => {
+        const hamburger = document.querySelector('.nav-hamburger');
+        const drawer = document.getElementById('nav-drawer');
+        const overlay = document.querySelector('.nav-overlay');
+
+        const openDrawer = () => {
+          if (!drawer || !hamburger || !overlay) return;
+          drawer.removeAttribute('inert');
+          drawer.setAttribute('aria-hidden', 'false');
+          hamburger.setAttribute('aria-expanded', 'true');
+          hamburger.setAttribute('aria-label', 'Close menu');
+          overlay.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        };
+
+        const closeDrawer = () => {
+          if (!drawer || !hamburger || !overlay) return;
+          drawer.setAttribute('inert', '');
+          drawer.setAttribute('aria-hidden', 'true');
+          hamburger.setAttribute('aria-expanded', 'false');
+          hamburger.setAttribute('aria-label', 'Open menu');
+          overlay.classList.remove('active');
+          document.body.style.overflow = '';
+        };
+
+        hamburger?.addEventListener('click', () => {
+          const isOpen = hamburger.getAttribute('aria-expanded') === 'true';
+          if (isOpen) closeDrawer();
+          else openDrawer();
+        });
+
+        overlay?.addEventListener('click', closeDrawer);
+
+        drawer?.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', closeDrawer);
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeDrawer();
+        });
+      })();
+    </script>
     {loadAnalytics && <script is:inline define:vars={{ INTENT_EVENT_ENDPOINT }}>
       (() => {
         // Obvious bots/headless browsers/crawlers are allowed to crawl (see
@@ -460,44 +492,6 @@ const structuredData = {
         window.addEventListener('scroll', () => requestAnimationFrame(trackScrollDepth), { passive: true });
         trackScrollDepth();
 
-        const hamburger = document.querySelector('.nav-hamburger');
-        const drawer = document.getElementById('nav-drawer');
-        const overlay = document.querySelector('.nav-overlay');
-
-        const openDrawer = () => {
-          if (!drawer || !hamburger || !overlay) return;
-          drawer.setAttribute('aria-hidden', 'false');
-          hamburger.setAttribute('aria-expanded', 'true');
-          hamburger.setAttribute('aria-label', 'Close menu');
-          overlay.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        };
-
-        const closeDrawer = () => {
-          if (!drawer || !hamburger || !overlay) return;
-          drawer.setAttribute('aria-hidden', 'true');
-          hamburger.setAttribute('aria-expanded', 'false');
-          hamburger.setAttribute('aria-label', 'Open menu');
-          overlay.classList.remove('active');
-          document.body.style.overflow = '';
-        };
-
-        hamburger?.addEventListener('click', () => {
-          const isOpen = hamburger.getAttribute('aria-expanded') === 'true';
-          if (isOpen) closeDrawer();
-          else openDrawer();
-        });
-
-        overlay?.addEventListener('click', closeDrawer);
-
-        drawer?.querySelectorAll('a').forEach((link) => {
-          link.addEventListener('click', closeDrawer);
-        });
-
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') closeDrawer();
-        });
-
         if (document.querySelector('.crisis')) {
           window.deeperTrackEvent('crisis_banner_seen', { risk_class: 'crisis-sensitive' });
         }
@@ -638,11 +632,50 @@ const structuredData = {
       })();
     </script>}
     {loadAnalytics && (
-      <script is:inline>
+      <script is:inline define:vars={{ gaMeasurementId }}>
         (() => {
           const BOT_UA =
             /(bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|pingdom|uptime|monitor|bytespider|gptbot|claudebot|perplexitybot|ccbot|googlebot|bingbot|semrush|ahrefs|dotbot|petalbot|youbot|omgilibot|facebookbot|diffbot|applebot-extended)/i;
-          if (BOT_UA.test(navigator.userAgent)) return;
+          const isBot = BOT_UA.test(navigator.userAgent);
+
+          let gaLoaded = false;
+          const loadGaScript = () => {
+            if (gaLoaded || isBot) return;
+            gaLoaded = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`;
+            document.head.appendChild(script);
+            window.gtag('js', new Date());
+            window.gtag('config', gaMeasurementId, {
+              page_location:
+                location.origin +
+                (location.pathname.startsWith('/answers/') ? '/answers/' : location.pathname),
+              page_title: location.pathname.startsWith('/answers/') ? 'Answer library' : document.title,
+              page_path: location.pathname.startsWith('/answers/') ? '/answers/' : location.pathname,
+            });
+          };
+
+          const scheduleGaLoad = () => {
+            if ('requestIdleCallback' in window) {
+              requestIdleCallback(() => loadGaScript(), { timeout: 2500 });
+            } else {
+              setTimeout(loadGaScript, 2000);
+            }
+          };
+
+          if (!isBot) {
+            window.addEventListener('load', scheduleGaLoad, { once: true });
+            for (const eventName of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
+              window.addEventListener(eventName, loadGaScript, {
+                once: true,
+                passive: true,
+                capture: true,
+              });
+            }
+          }
+
+          if (isBot) return;
 
           const initGa4KeyEvents = () => {
             if (window.__deeperGa4KeyEventsBound) return;
