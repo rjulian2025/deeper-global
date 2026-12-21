@@ -80,11 +80,11 @@
     },
     {
       "path": "/api/reports/social-status-email",
-      "schedule": "0 13 * * 1"
+      "schedule": "15 13 * * 1"
     },
     {
       "path": "/api/reports/social-status-email",
-      "schedule": "0 13 * * 5"
+      "schedule": "15 13 * * 5"
     },
     {
       "path": "/api/cron/run-visit-priority-pipeline?apply=1",
