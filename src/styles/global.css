@@ -209,6 +209,19 @@ input {
   display: none;
 }
 
+.nav-call {
+  color: rgba(255, 253, 249, 0.88);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.nav-call:hover {
+  color: var(--white);
+}
+
 .nav-hamburger {
   display: flex;
   flex-direction: column;
@@ -1470,6 +1483,26 @@ h3 {
 }
 
 @media (min-width: 768px) {
+  .nav {
+    grid-template-columns: auto 1fr auto auto;
+    gap: var(--space-4);
+  }
+
+  .site-nav-links {
+    grid-column: 2;
+  }
+
+  .nav-cta {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .nav-call {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
   .hero {
     min-height: 680px;
     justify-content: center;
@@ -1513,10 +1546,6 @@ h3 {
   .hero-subhead {
     font-size: var(--text-md);
     line-height: var(--leading-loose);
-  }
-
-  .nav {
-    grid-template-columns: auto 1fr auto;
   }
 
   .nav-hamburger {
