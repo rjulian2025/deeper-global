@@ -2,7 +2,7 @@
 -- Table/columns match src/lib/database.types.ts (social_posts).
 -- Safe to run in Supabase SQL Editor. Does not modify data.
 
--- 1) Summary: failed rows by week (Sep 2025 X API credit outage backlog)
+-- 1) Summary: failed rows by week (Sep 2026 X API credit outage backlog)
 SELECT
   date_trunc('week', created_at AT TIME ZONE 'America/New_York') AS week_et,
   count(*) AS failed_count
@@ -25,8 +25,8 @@ SELECT
 FROM social_posts
 WHERE status = 'failed'
   AND x_post_id IS NULL
-  AND created_at >= '2025-09-17'::timestamptz
-  AND created_at < '2025-09-23'::timestamptz
+  AND created_at >= '2026-09-17'::timestamptz
+  AND created_at < '2026-09-23'::timestamptz
 ORDER BY created_at;
 
 -- 3) Same questions with a later successful publish (superseded; safe to archive/delete)
@@ -43,8 +43,8 @@ JOIN social_posts p
   AND p.published_at > f.created_at
 WHERE f.status = 'failed'
   AND f.x_post_id IS NULL
-  AND f.created_at >= '2025-09-17'::timestamptz
-  AND f.created_at < '2025-09-23'::timestamptz
+  AND f.created_at >= '2026-09-17'::timestamptz
+  AND f.created_at < '2026-09-23'::timestamptz
 ORDER BY f.created_at;
 
 -- ---------------------------------------------------------------------------
@@ -56,7 +56,7 @@ ORDER BY f.created_at;
 -- DELETE FROM social_posts
 -- WHERE status = 'failed'
 --   AND x_post_id IS NULL
---   AND created_at >= '2025-09-17'::timestamptz
---   AND created_at < '2025-09-23'::timestamptz;
+--   AND created_at >= '2026-09-17'::timestamptz
+--   AND created_at < '2026-09-23'::timestamptz;
 -- -- ROLLBACK;  -- use while verifying row count
 -- COMMIT;
